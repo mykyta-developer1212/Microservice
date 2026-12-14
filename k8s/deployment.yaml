@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: py-demo
+  namespace: py-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: py-demo
+  template:
+    metadata:
+      labels:
+        app: py-demo
+    spec:
+      containers:
+        - name: py-demo
+          image: py-demo:local
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: py-demo
+  namespace: py-demo
+spec:
+  selector:
+    app: py-demo
+  ports:
+    - port: 80
+      targetPort: 8000
+  type: ClusterIP
